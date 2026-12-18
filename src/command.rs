@@ -16,6 +16,7 @@ static COMMANDS: &'static [&'static str] = &[
     "delete",
     "track-up",
     "track-down",
+    "list",
     "month-prev",
     "month-next",
     "quit",
@@ -152,6 +153,7 @@ pub enum Command {
     Delete(String),
     TrackUp(String),
     TrackDown(String),
+    List(String),
     Help(Option<String>),
     Write,
     Quit,
@@ -225,6 +227,12 @@ impl Command {
                     return Err(CommandLineError::NotEnoughArgs(first, 1));
                 }
                 return Ok(Command::TrackDown(args[0].to_string()));
+            }
+            "list" | "l" => {
+                if args.is_empty() {
+                    return Err(CommandLineError::NotEnoughArgs(first, 1));
+                }
+                return Ok(Command::List(args[0].to_string()));
             }
             "h" | "?" | "help" => {
                 if args.is_empty() {
