@@ -56,11 +56,15 @@ fn main() {
                 app.parse_command(command);
                 app.save_state();
             }
+            Ok(Command::List(_)) => {
+                let app = App::load_state();
+                println!("{}", app.status_string());
+            }
             Err(e) => {
                 eprintln!("{}", e);
             }
             _ => eprintln!(
-                "Commands other than `track-up` and `track-down` are currently not supported!"
+                "Commands other than `track-up`, `track-down` and `list` are currently not supported!"
             ),
         }
     } else if matches.is_present("list") {

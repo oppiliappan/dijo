@@ -126,6 +126,15 @@ impl App {
         self.message.clear();
     }
 
+    pub fn status_string(&self) -> String {
+        let today = chrono::Local::now().naive_local().date();
+        let remaining = self.habits.iter().map(|h| h.remaining(today)).sum::<u32>();
+        let total = self.habits.iter().map(|h| h.goal()).sum::<u32>();
+        let completed = total - remaining;
+
+        return format!("{}/{}", completed, remaining);
+    }
+
     pub fn status(&self) -> StatusLine {
         let today = chrono::Local::now().naive_local().date();
         let remaining = self.habits.iter().map(|h| h.remaining(today)).sum::<u32>();
@@ -254,6 +263,10 @@ impl App {
                 Command::TrackDown(name) => {
                     _track(&name, TrackEvent::Decrement);
                 }
+                Command::List(name) => {
+                    self.message.set_message(self.status_string());
+                    self.message.set_kind(MessageKind::Info);
+                }
                 Command::Help(input) => {
                     if let Some(topic) = input.as_ref().map(String::as_ref) {
                         self.message.set_message(
@@ -265,10 +278,11 @@ impl App {
                                 "mnext" | "month-next" => "month-next     (alias: mnext)",
                                 "tup"   | "track-up" => "track-up <auto-habit-name>     (alias: tup)",
                                 "tdown" | "track-down" => "track-down <auto-habit-name>     (alias: tdown)",
+			        "l"     | "list" => "list <habit-name>     (alias: l)",
                                 "q"     | "quit" => "quit dijo",
                                 "w"     | "write" => "write current state to disk   (alias: w)",
                                 "h"|"?" | "help" => "help [<command>|commands|keys]     (aliases: h, ?)",
-                                "cmds"  | "commands" => "add, add-auto, delete, month-{prev,next}, track-{up,down}, help, quit",
+                                "cmds"  | "commands" => "add, add-auto, delete, month-{prev,next}, track-{up,down}, list, help, quit",
                                 "keys" => "TODO", // TODO (view?)
                                 "wq" =>   "write current state to disk and quit dijo",
                                 _ => "unknown command or help topic.",
